@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 import json
 from pathlib import Path
 import sys
@@ -10,11 +10,80 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "energy"))
 
 from boosted_demand import origin_at
-from ieso import HOUR, iso
+from bias_experiment import HISTORY, fresh, rolling_correction, scores
+from capture_ieso import index_versions, reports_at
+from ieso import HOUR, assumed_available_at, iso
 from recent_benchmark import blocks, operator_values, paired_interval
 
 
 class RecentBenchmarkTests(unittest.TestCase):
+    def test_rolling_correction_obeys_each_hours_availability(self):
+        start = origin_at(date(2026, 7, 1))
+        origins = [start + timedelta(days=day) for day in range(HISTORY + 3)]
+        actual = np.full((len(origins), 24), 10_000.0)
+        forecast = actual + 100 * np.arange(len(origins))[:, None]
+        available = [[assumed_available_at(origin + hour * HOUR) for hour in range(24)]
+                     for origin in origins]
+        adjusted = rolling_correction(origins, actual, forecast, available)
+        self.assertTrue(np.isfinite(adjusted[HISTORY, :16]).all())
+        self.assertTrue(np.isnan(adjusted[HISTORY, 16:]).all())
+        i = HISTORY + 2
+        np.testing.assert_allclose(forecast[i, :16] - adjusted[i, :16], 1550)
+        np.testing.assert_allclose(forecast[i, 16:] - adjusted[i, 16:], 1450)
+        actual[-2, 16:] = 1
+        np.testing.assert_equal(rolling_correction(origins, actual, forecast, available)[-1], adjusted[-1])
+
+    def test_fresh_result_requires_full_holdout_and_counts_strict_misses(self):
+        start = origin_at(date(2026, 11, 20))
+        rows = []
+        for day in range(HISTORY + 71):
+            origin = start + timedelta(days=day)
+            rows.append({"origin_utc": iso(origin), "actual_mw": [10_000] * 24, "ieso_mw": [10_200] * 24,
+                         "actual_available_at_utc": [iso(assumed_available_at(origin + h * HOUR))
+                                                     for h in range(24)]})
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "dataset.json"
+            path.write_text(json.dumps({"matched": rows[:-1]}))
+            self.assertEqual(fresh(path)["eligible_windows"], 69)
+            self.assertNotIn("metrics", fresh(path))
+            path.write_text(json.dumps({"matched": rows}))
+            result = fresh(path)
+            self.assertTrue(result["meets_hourly_improvement_rule"])
+            self.assertEqual(result["metrics"]["corrected_ieso"]["hourly_mae_mw"], 0)
+        actual = np.full((1, 24), 10_000)
+        self.assertEqual(scores(actual, actual + 1_000)["hours_over_1000_mw"], 0)
+        self.assertEqual(scores(actual, actual + 1_001)["peaks_over_1000_mw"], 1)
+
+    def test_capture_rejects_version_later_in_the_cutoff_minute(self):
+        day = date(2026, 11, 20)
+        versions = index_versions(b"""
+<a href="PUB_Adequacy3_20261120_v2.xml">new</a> 20-Nov-2026 08:00
+<a href="PUB_Adequacy3_20261120_v1.xml">old</a> 20-Nov-2026 07:32
+<a href="PUB_Adequacy3_20261121_v4.xml">other</a> 20-Nov-2026 07:31
+""")
+        # HTTP dates are UTC. The index and XML are fixed EST, five hours behind.
+        stamps = {1: ("07:30:00", "12:32:00"), 2: ("08:00:00", "13:00:01"),
+                  4: ("07:29:00", "12:31:00")}
+
+        def fetch(url, limit):
+            name = url.rsplit("/", 1)[-1]
+            version = int(name[-5])
+            created, modified = stamps[version]
+            ending = "21" if version == 4 else "20"
+            rows = "".join(f"<Demand><DeliveryHour>{h}</DeliveryHour><EnergyMW>{h + 10000}</EnergyMW></Demand>"
+                           for h in range(1, 25))
+            xml = f"""<Document xmlns="http://www.ieso.ca/schema" docID="Adequacy3">
+<DocHeader><CreatedAt>2026-11-20T{created}</CreatedAt></DocHeader>
+<DocBody><DeliveryDate>2026-11-{ending}</DeliveryDate><ForecastDemand><OntarioDemand>
+<AverageDemand>{rows}</AverageDemand></OntarioDemand></ForecastDemand></DocBody></Document>"""
+            return xml.encode(), {"url": url, "Last-Modified": f"Fri, 20 Nov 2026 {modified} GMT"}
+
+        with tempfile.TemporaryDirectory() as temporary:
+            reports = reports_at(day, versions, Path(temporary), fetch)
+            self.assertEqual([r["file"] for r in reports],
+                             ["PUB_Adequacy3_20261120_v1.xml", "PUB_Adequacy3_20261121_v4.xml"])
+            self.assertEqual([len(r["hours"]) for r in reports], [16, 8])
+
     def test_operator_rejects_late_report_and_only_scores_complete_windows(self):
         origin = origin_at(date(2026, 10, 8))
         next_origin = origin + 24 * HOUR
