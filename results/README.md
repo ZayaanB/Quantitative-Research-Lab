@@ -39,6 +39,20 @@ with seed 42. The operator comparison is descriptive. Normalized inputs,
 provider evidence, model artifacts and matched predictions are preserved
 locally in `Notes-dont-commit/energy/benchmark-2026-11-22/`.
 
+The bias experiment reused all 128 scoring windows and 44 matched fall
+windows. The fixed Toronto fit used 426 training windows. The five
+expanding refits used 455, 486, 517, 547 and 578. Retrospective demand
+uses the assumed cutoff separately for each hour. The replay took about
+8 seconds on the same CPU and dependency versions. Its result preserves
+predictions, input hashes and paired intervals in
+`Notes-dont-commit/energy/bias-development-2026-11-23.json`.
+
+Fresh capture artifacts live under
+`Notes-dont-commit/energy/ieso-fresh-2026-11-20/`. Each matched row points
+to the archived demand vintage used for its labels. The fresh comparison
+resamples seven consecutive matched origins per block. Gaps can make a
+block span more than seven calendar days.
+
 ## Focused experiments
 
 | Files | Purpose | Recorded |

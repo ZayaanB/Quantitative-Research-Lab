@@ -32,6 +32,8 @@ python3 -m venv .venv
 | `uncertainty.py` | Hourly 5th and 95th quantiles with a widening correction fitted on 2022 |
 | `demand_experiment.py` | Matched calendar, weather and additive development comparisons |
 | `recent_benchmark.py` | 2026 archived-weather and IESO operator benchmark |
+| `bias_experiment.py` | Matched Toronto bias experiment and frozen fresh IESO trial |
+| `capture_ieso.py` | Archive IESO vintages and grow the fresh matched dataset |
 
 Run a script with `--help` for its arguments. The original LightGBM and quantile
 validation use annual IESO CSVs from 2018 through 2023 in chronological order.
@@ -56,27 +58,32 @@ set out in the IESO's website (www.ieso.ca).
 
 ## Current benchmark
 
-The July 15–November 19, 2026 comparison scored 128 matched windows
-(3,072 hours). The default blends combine LightGBM and an additive model
-with equal weights.
+IESO remains the operating reference. The July 15–November 19, 2026
+development comparison scored 128 shared windows (3,072 hours). Rolling
+correction subtracts the median of the latest 28 available fixed-model errors
+at each target hour. The expanding monthly refit keeps the same Toronto
+LightGBM and additive blend and adds fully released training windows at 08:00
+fixed EST on the first of each month.
 
-| Model | Hourly MAE (MW) | WAPE | Bias (MW) | Peak MAE (MW) | Peak timing MAE (h) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Calendar | 654 | 3.97% | −224 | 769 | 0.91 |
-| Toronto weather | 563 | 3.42% | −321 | 628 | 0.98 |
-| Four-city weather | 564 | 3.42% | −383 | 645 | 0.94 |
-| Tuned four-city weather | 568 | 3.45% | −390 | 640 | 0.98 |
+| Model | Hourly MAE (MW) | Hourly bias (MW) | Peak MAE (MW) | Peak bias (MW) | Peak timing MAE (h) | Hourly misses | Peak misses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fixed Toronto | 563 | −321 | 628 | −440 | 0.98 | 481 | 23 |
+| Rolling Toronto | 496 | +33 | 517 | +19 | 0.98 | 378 | 17 |
+| Monthly Toronto | 517 | −248 | 567 | −347 | 0.99 | 392 | 16 |
 
-Toronto weather reduced hourly MAE by 13.9% (paired 95% interval of 41–146 MW).
-Four cities reduced hourly MAE from 794 to 753 MW on the 19 forecast-hot
-windows (Toronto forecast ≥28 °C). No windows met the −10 °C cold threshold.
-Toronto's nominal 90% peak interval covered 94.5% of windows at a mean width
-of 2,556 MW. The broader test included 15 actual 22,000 MW exceedances.
+Misses count absolute errors strictly above 1,000 MW. Bias is forecast minus
+actual. Peak timing uses the earliest hour in a tie. Rolling reduced hourly
+MAE by 68 MW (paired 95% interval 7–118 MW), and monthly refitting reduced it
+by 47 MW (29–69 MW).
 
-On 44 matched fall windows, IESO averaged **242 MW** hourly and **210 MW**
-peak error, versus **473 MW** and **522 MW** for Toronto. IESO is the
-operating reference. Use the Toronto forecast for side-by-side research.
-The tuned model's higher scoring-period error favors the default settings.
+On the 44 shared IESO windows (October 7–November 19, 1,056 hours):
+
+| Model | Hourly MAE (MW) | Hourly bias (MW) | Peak MAE (MW) | Peak bias (MW) | Peak timing MAE (h) | Hourly misses | Peak misses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| IESO | 242 | +70 | 210 | +56 | 1.14 | 3 | 0 |
+| Fixed Toronto | 473 | −371 | 522 | −514 | 1.70 | 100 | 4 |
+| Rolling Toronto | 350 | −53 | 289 | −103 | 1.52 | 46 | 0 |
+| Monthly Toronto | 429 | −299 | 451 | −431 | 1.70 | 73 | 0 |
 
 ### Reproduce the benchmark
 
@@ -85,14 +92,48 @@ From the root, use the saved demand snapshots and normalized forecast inputs:
 ```bash
 energy=Notes-dont-commit/energy
 run="$energy/benchmark-2026-11-22"
-.venv/bin/python apps/energy/recent_benchmark.py \
+.venv/bin/python apps/energy/bias_experiment.py development \
   --demand-2024 "$energy/ieso-2024-20261109/PUB_Demand_2024.csv" \
   --demand-2026 "$run/PUB_Demand_2026.csv" \
   --weather "$run/weather.csv" --operator "$run/operator.json" \
-  --output /tmp/ontario-weather-benchmark.json
+  --output /tmp/ontario-bias-development.json
 ```
 
-Add `--tune` with a new output path to reproduce the tuning run.
+Use `recent_benchmark.py` with the same input flags to reproduce the
+calendar and weather comparisons (654 MW calendar, 563 MW Toronto, 564 MW
+four-city). Add `--tune` with a new output path to reproduce the 568 MW
+tuned four-city result. Four cities helped on the 19 forecast-hot windows
+(753 vs. 794 MW hourly MAE). The sample had zero forecast-cold windows.
+Toronto's nominal 90% peak interval covered 94.5% of windows with a mean
+width of 2,556 MW.
+
+### Fresh IESO trial
+
+Capture starts with November 20, 2026 origins. Each run saves the IESO
+directory listing, the two latest eligible numbered XML reports per origin,
+response timestamps and hashes, and the demand CSV vintage. The collector
+requires XML creation and HTTP Last-Modified at or before 13:00 UTC
+(08:00 fixed EST). It saves the first captured full demand window after
+the demand cutoff and keeps that vintage for scoring.
+
+```bash
+archive=Notes-dont-commit/energy/ieso-fresh-2026-11-20
+.venv/bin/python apps/energy/capture_ieso.py \
+  --archive "$archive" --trial-output "$archive/trial.json"
+```
+
+The local `ontario-ieso-capture.timer` runs this command daily at 13:10 UTC
+(08:10 fixed EST). Use `systemctl --user list-timers ontario-ieso-capture.timer`
+to check its schedule and `journalctl --user -u ontario-ieso-capture.service`
+to check recent runs.
+
+The trial replays the same 28-error median against unadjusted IESO using
+only matched fresh windows and demand vintages captured by each origin.
+It scores the first 70 windows with enough prior residuals. Look for a
+positive lower bound on paired hourly MAE improvement and lower hourly
+MAE in both chronological 35-window halves. Review peak errors and
+misses before any operating change. The capture command saves the trial
+once the holdout is complete.
 
 ### Archived forecast inputs
 

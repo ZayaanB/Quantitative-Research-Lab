@@ -22,16 +22,17 @@ unscored. See the [results and assumptions](../apps/energy/README.md#final-evalu
 
 Predeclare each procedure and reserve fresh final data.
 
-The [current Ontario benchmark](../apps/energy/README.md#current-benchmark)
-found that Toronto weather cut hourly MAE from 654 MW to 563 MW. IESO's
-hourly MAE was 242 MW versus 473 MW for Toronto on 44 matched fall windows.
-Tuning raised scoring-period hourly MAE. The 2026 scoring period is now
-inspected. Reserve a new prospective period for operational claims.
+On 128 inspected 2026 windows, the 28-day Toronto correction had 496 MW
+hourly MAE, ahead of the monthly refit (517 MW) and fixed blend (563 MW).
+IESO led on the 44 matched fall windows and remains the operating reference.
+Use rolling Toronto as the weather challenger.
+[Ontario benchmark](../apps/energy/README.md#current-benchmark)
 
-1. Capture per-origin weather releases, IESO forecasts and demand vintages
-   through both cold and hot conditions.
-2. Compare trailing refits and seasonal residual targets to address
-   underprediction. Test an IESO residual correction with fresh paired data.
+1. Accumulate 08:00 fixed EST IESO snapshots and demand vintages.
+   Score the frozen correction after 70 eligible fresh windows.
+   [Fresh IESO trial](../apps/energy/README.md#fresh-ieso-trial)
+2. Collect fresh weather vintages to evaluate rolling Toronto against IESO
+   through cold and hot conditions.
 3. Compare direct window-peak forecasts and adaptive ranges using timing,
    coverage, width and interval score.
 
