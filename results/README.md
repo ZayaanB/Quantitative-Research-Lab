@@ -47,6 +47,11 @@ uses the assumed cutoff separately for each hour. The replay took about
 predictions, input hashes and paired intervals in
 `Notes-dont-commit/energy/bias-development-2026-11-23.json`.
 
+The midday replay used the same 128 windows, with 100 adjusted after a
+28-window warm-up. It took under one second on the same CPU with NumPy 2.5.3.
+Input hashes, fitted coefficients, predictions and slice scores are in
+`Notes-dont-commit/energy/midday-development-2026-12-09.json`.
+
 Fresh capture artifacts live under
 `Notes-dont-commit/energy/ieso-fresh-2026-11-20/`. Each matched row points
 to the archived demand vintage used for its labels. The fresh comparison

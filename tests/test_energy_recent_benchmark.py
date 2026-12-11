@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -13,10 +14,42 @@ from boosted_demand import origin_at
 from bias_experiment import HISTORY, fresh, rolling_correction, scores
 from capture_ieso import index_versions, reports_at
 from ieso import HOUR, assumed_available_at, iso
+from midday_experiment import MIDDAY, adjust_midday
 from recent_benchmark import blocks, operator_values, paired_interval
 
 
 class RecentBenchmarkTests(unittest.TestCase):
+    def test_midday_adjustment_waits_for_released_labels_and_limits_changed_hours(self):
+        start = origin_at(date(2026, 7, 15))
+        origins = [start + timedelta(days=day) for day in range(HISTORY + 3)]
+        baseline = np.full((len(origins), 24), 10_000.0)
+        temperatures = np.broadcast_to(np.linspace(16, 25, 24), baseline.shape).copy()
+        temperatures += np.linspace(0, 8, len(origins))[:, None]
+        actual = baseline + 100 * (temperatures - 18)
+        predicted, fits = adjust_midday(origins, actual, baseline, temperatures)
+        np.testing.assert_array_equal(predicted[:HISTORY], baseline[:HISTORY])
+        hours = np.ones(24, dtype=bool)
+        hours[MIDDAY] = False
+        np.testing.assert_array_equal(predicted[:, hours], baseline[:, hours])
+        self.assertEqual(fits[iso(origins[HISTORY])]["training_windows"], HISTORY)
+        self.assertFalse(np.array_equal(predicted[HISTORY, MIDDAY], baseline[HISTORY, MIDDAY]))
+        actual[HISTORY:] += 5_000
+        changed, _ = adjust_midday(origins, actual, baseline, temperatures)
+        np.testing.assert_array_equal(changed[:HISTORY + 1], predicted[:HISTORY + 1])
+
+        delayed_hour = origins[HISTORY - 1] + (MIDDAY.stop - 1) * HOUR
+
+        def release_with_delay(hour):
+            if hour == delayed_hour:
+                return origins[HISTORY + 1]
+            return assumed_available_at(hour)
+
+        with patch("midday_experiment.assumed_available_at", side_effect=release_with_delay):
+            delayed, fits = adjust_midday(origins, actual, baseline, temperatures)
+        np.testing.assert_array_equal(delayed[HISTORY], baseline[HISTORY])
+        self.assertNotIn(iso(origins[HISTORY]), fits)
+        self.assertEqual(fits[iso(origins[HISTORY + 1])]["training_windows"], HISTORY + 1)
+
     def test_rolling_correction_obeys_each_hours_availability(self):
         start = origin_at(date(2026, 7, 1))
         origins = [start + timedelta(days=day) for day in range(HISTORY + 3)]

@@ -107,6 +107,28 @@ tuned four-city result. Four cities helped on the 19 forecast-hot windows
 Toronto's nominal 90% peak interval covered 94.5% of windows with a mean
 width of 2,556 MW.
 
+### Midday temperature adjustment
+
+On the same 128 development windows, the adjustment moved hourly MAE from
+495.6 to 491.2 MW (paired 95% interval for improvement −3.1 to +12.2 MW).
+Midday MAE fell from 603 to 585 MW, and midday misses above 1,000 MW went from
+144 to 136. Peak MAE was 517 vs. 516 MW, and peak timing stayed at 0.98 hours.
+On the 44 matched fall windows, hourly MAE rose from 350 to 353 MW and midday
+misses rose from 38 to 43. The adjustment did not qualify for fresh evaluation.
+
+The adjustment fits prior released rolling-model residuals using forecast
+cooling degrees above 18 °C and warming since 08:00 fixed EST. It modifies the
+six hours starting from 10:00 through 15:00 fixed EST and uses the rolling
+blend for the first 28 windows while residuals accumulate.
+
+```bash
+energy=Notes-dont-commit/energy
+.venv/bin/python apps/energy/midday_experiment.py \
+  --bias-result "$energy/bias-development-2026-11-23.json" \
+  --weather "$energy/benchmark-2026-11-22/weather.csv" \
+  --output /tmp/ontario-midday-development.json
+```
+
 ### Fresh IESO trial
 
 Capture starts with November 20, 2026 origins. Each run saves the IESO
