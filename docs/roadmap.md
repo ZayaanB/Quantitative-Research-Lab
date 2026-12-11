@@ -25,14 +25,16 @@ Predeclare each procedure and reserve fresh final data.
 On 128 inspected 2026 windows, the 28-day Toronto correction had 496 MW
 hourly MAE, ahead of the monthly refit (517 MW) and fixed blend (563 MW).
 IESO led on the 44 matched fall windows and remains the operating reference.
-Use rolling Toronto as the weather challenger.
+A midday temperature adjustment showed an uncertain overall gain and worsened
+fall MAE. Use rolling Toronto as the weather challenger.
 [Ontario benchmark](../apps/energy/README.md#current-benchmark)
 
 1. Accumulate 08:00 fixed EST IESO snapshots and demand vintages.
    Score the frozen correction after 70 eligible fresh windows.
    [Fresh IESO trial](../apps/energy/README.md#fresh-ieso-trial)
 2. Collect fresh weather vintages to evaluate rolling Toronto against IESO
-   through cold and hot conditions.
+   through cold and hot conditions. Check whether large midday misses coincide
+   with archived temperature forecast errors before adding weather features.
 3. Compare direct window-peak forecasts and adaptive ranges using timing,
    coverage, width and interval score.
 
