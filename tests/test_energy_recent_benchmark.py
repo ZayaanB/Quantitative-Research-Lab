@@ -13,12 +13,45 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "energy"))
 from boosted_demand import origin_at
 from bias_experiment import HISTORY, fresh, rolling_correction, scores
 from capture_ieso import index_versions, reports_at
-from ieso import HOUR, assumed_available_at, iso
+from ieso import HOUR, assumed_available_at, digest, iso, write_json
 from midday_experiment import MIDDAY, adjust_midday
 from recent_benchmark import blocks, operator_values, paired_interval
+from weather_input_trial import MODELS, START, score as score_weather
 
 
 class RecentBenchmarkTests(unittest.TestCase):
+    def test_weather_score_requires_canonical_origin_and_unchanged_receipts(self):
+        origin = origin_at(START)
+        captured = origin - HOUR
+        forecast_weather = {"utc_offset_seconds": 0, "latitude": 43.68, "longitude": -79.62,
+                            "hourly_units": {"temperature_2m": "°C"},
+                            "hourly": {"time": [(origin + h * HOUR).strftime("%Y-%m-%dT%H:%M")
+                                                for h in range(24)], "temperature_2m": [10] * 24}}
+        raw = json.dumps(forecast_weather).encode()
+        with tempfile.TemporaryDirectory() as temporary:
+            archive = Path(temporary)
+            manifest = archive / "frozen" / "manifest.json"
+            write_json(manifest, {})
+            weather = archive / "weather" / START.isoformat()
+            evidence = {model: {"sha256": digest(raw), "received_utc": iso(captured),
+                                "cycle_utc": iso(origin.replace(hour=0))} for model in MODELS}
+            write_json(weather / "receipts.json", evidence)
+            for model in MODELS:
+                (weather / f"{model}.json").write_bytes(raw)
+            record = {"origin_utc": iso(origin), "created_at_utc": iso(captured),
+                      "manifest_sha256": digest(manifest.read_bytes()), "weather": evidence,
+                      "demand_vintages": {}, "predictions_mw": {model: [10_000] * 24 for model in MODELS}}
+            write_json(archive / "paired" / START.isoformat() / "forecast.json", record)
+            self.assertEqual(score_weather(archive)["paired_forecasts"], 1)
+            altered = weather / f"{MODELS[0]}.json"
+            altered.write_bytes(raw + b" ")
+            with self.assertRaisesRegex(ValueError, "weather receipt is invalid"):
+                score_weather(archive)
+            altered.write_bytes(raw)
+            write_json(archive / "paired" / "duplicate" / "forecast.json", record)
+            with self.assertRaisesRegex(ValueError, "outside the frozen protocol"):
+                score_weather(archive)
+
     def test_midday_adjustment_waits_for_released_labels_and_limits_changed_hours(self):
         start = origin_at(date(2026, 7, 15))
         origins = [start + timedelta(days=day) for day in range(HISTORY + 3)]

@@ -157,6 +157,32 @@ MAE in both chronological 35-window halves. Review peak errors and
 misses before any operating change. The capture command saves the trial
 once the holdout is complete.
 
+### Fresh weather-input trial
+
+Starting December 11, 2026, compare the Toronto Pearson 00 UTC ECMWF IFS
+and NOAA GFS Global runs on the same 24-hour windows. Both use the frozen
+Toronto demand blend, the same as-of demand lags and a shared hourly median
+correction computed from the final 28 released development residuals per
+hour. This freezes the correction for the weather comparison. The demand
+models and correction use the original training and development data.
+
+The separate `ontario-weather-input.timer` starts capture at 12:40 UTC
+(07:40 fixed EST) on the local host. It needs the host awake and online.
+If the timer misses its start, run the collector directly while there is
+still time before 13:00 UTC. Save the raw runs and both predictions before
+that cutoff.
+Require both runs and mature demand vintages for each matched window.
+Read the first 70 matched windows once, with no scores during collection.
+The paired report records hourly and midday MAE, bias, peak size and timing,
+and misses above 1,000 MW. A positive lower bound in the paired 95% hourly
+MAE interval establishes the trial's improvement criterion.
+
+```bash
+archive=Notes-dont-commit/energy/weather-input-fresh-2026-12-11
+.venv/bin/python apps/energy/weather_input_trial.py collect --archive "$archive"
+.venv/bin/python apps/energy/weather_input_trial.py score --archive "$archive"
+```
+
 ### Archived forecast inputs
 
 The weather CSV uses the header below. Include 24 UTC target-hour starts
