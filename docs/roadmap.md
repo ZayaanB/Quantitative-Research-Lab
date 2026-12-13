@@ -32,9 +32,11 @@ fall MAE. Use rolling Toronto as the weather challenger.
 1. Accumulate 08:00 fixed EST IESO snapshots and demand vintages.
    Score the frozen correction after 70 eligible fresh windows.
    [Fresh IESO trial](../apps/energy/README.md#fresh-ieso-trial)
-2. Collect fresh weather vintages to evaluate rolling Toronto against IESO
-   through cold and hot conditions. Check whether large midday misses coincide
-   with archived temperature forecast errors before adding weather features.
+2. Compare IFS and GFS Toronto weather inputs on the frozen 70-window
+   holdout. Pearson observations helped in the retrospective replay,
+   particularly on large summer misses. Evaluate weather inputs over both
+   cold and hot conditions before an operating change.
+   [Fresh weather-input trial](../apps/energy/README.md#fresh-weather-input-trial)
 3. Compare direct window-peak forecasts and adaptive ranges using timing,
    coverage, width and interval score.
 
