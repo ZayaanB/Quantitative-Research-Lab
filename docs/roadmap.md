@@ -37,7 +37,10 @@ fall MAE. Use rolling Toronto as the weather challenger.
    particularly on large summer misses. Evaluate weather inputs over both
    cold and hot conditions before an operating change.
    [Fresh weather-input trial](../apps/energy/README.md#fresh-weather-input-trial)
-3. Compare direct window-peak forecasts and adaptive ranges using timing,
+3. Evaluate the 28 °C weather switch and the all-days four-city blend on the
+   reserved 2027 summer windows. Both lowered development-period hourly MAE.
+   [Four-city weather on hot windows](../apps/energy/README.md#four-city-weather-on-hot-windows)
+4. Compare direct window-peak forecasts and adaptive ranges using timing,
    coverage, width and interval score.
 
 Rationale: [energy research priorities](forecast-model-research.md#energy-research-priorities).

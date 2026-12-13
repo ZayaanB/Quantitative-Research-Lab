@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "energy"))
 from boosted_demand import origin_at
 from bias_experiment import HISTORY, fresh, rolling_correction, scores
 from capture_ieso import index_versions, reports_at
+from hot_weather_experiment import validate_holdout_weather
 from ieso import HOUR, assumed_available_at, digest, iso, write_json
 from midday_experiment import MIDDAY, adjust_midday
 from recent_benchmark import blocks, operator_values, paired_interval
@@ -20,6 +21,19 @@ from weather_input_trial import MODELS, START, score as score_weather
 
 
 class RecentBenchmarkTests(unittest.TestCase):
+    def test_hot_weather_holdout_requires_the_declared_ifs_run(self):
+        origin = origin_at(date(2027, 6, 15))
+        cycle = origin.replace(hour=0)
+        url = "https://single-runs-api.open-meteo.com/v1/forecast?models=ecmwf_ifs&run=2027-06-15T00%3A00"
+        available = iso(origin - HOUR)
+        validate_holdout_weather({(origin, origin): (None, (url, iso(cycle), available))})
+        with self.assertRaisesRegex(ValueError, "00 UTC ECMWF IFS"):
+            gfs = url.replace("ecmwf_ifs", "gfs_global")
+            validate_holdout_weather({(origin, origin): (None, (gfs, iso(cycle), available))})
+        with self.assertRaisesRegex(ValueError, "00 UTC ECMWF IFS"):
+            earlier = url.replace("2027-06-15", "2027-06-14")
+            validate_holdout_weather({(origin, origin): (None, (earlier, iso(cycle), available))})
+
     def test_weather_score_requires_canonical_origin_and_unchanged_receipts(self):
         origin = origin_at(START)
         captured = origin - HOUR

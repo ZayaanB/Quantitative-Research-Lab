@@ -52,6 +52,12 @@ The midday replay used the same 128 windows, with 100 adjusted after a
 Input hashes, fitted coefficients, predictions and slice scores are in
 `Notes-dont-commit/energy/midday-development-2026-12-09.json`.
 
+The hot-weather replay reproduced both fixed weather blends and the rolling
+Toronto forecasts on all 128 windows. Its metrics, interval, source hashes
+and forecasts are in `Notes-dont-commit/energy/hot-weather-development-2026-12-12.json`.
+Earlier exploratory artifacts and the initial local summer reservation
+are in `Notes-dont-commit/energy/archive/`.
+
 Fresh capture artifacts live under
 `Notes-dont-commit/energy/ieso-fresh-2026-11-20/`. Each matched row points
 to the archived demand vintage used for its labels. The fresh comparison
