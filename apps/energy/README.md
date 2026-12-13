@@ -129,6 +129,45 @@ energy=Notes-dont-commit/energy
   --output /tmp/ontario-midday-development.json
 ```
 
+### Four-city weather on hot windows
+
+At a Toronto forecast maximum of 28 °C or higher, switch from the rolling
+Toronto blend to the rolling four-city blend for the 24-hour window. Each
+blend uses its own last 28 released errors per target hour in the same
+rolling correction.
+
+On 19 forecast-hot development windows, the switch took hourly MAE from
+791 to 692 MW and hourly misses above 1,000 MW from 133 to 98. Peak timing
+MAE rose from 0.84 to 1.16 hours. Across all 128 windows, hourly MAE was
+496 MW for Toronto, 481 MW for the switch and 460 MW for four cities daily.
+
+The frozen comparison reserves June 15–September 15, 2027, with warm-up
+beginning May 15. Both blends use the pre-cutoff 00 UTC IFS forecasts and
+their original fitted models. Keep all calendar windows and require at
+least 19 forecast-hot windows. Check whether the paired 95% interval for
+overall hourly MAE reduction is above zero and whether large hourly misses
+fall on hot windows. Report peak timing and size errors. The all-days
+four-city blend is a separate comparator.
+
+```bash
+energy=Notes-dont-commit/energy
+.venv/bin/python apps/energy/hot_weather_experiment.py \
+  --energy "$energy" --output /tmp/ontario-hot-weather-development.json
+```
+
+The holdout uses `--reservation apps/energy/hot-weather-holdout-2027.json`
+with `--fresh-weather` and `--fresh-demand` after September 17 at 08:00
+fixed EST. Supply demand from May 1 at 08:00 through September 16 at 07:00
+fixed EST, including lag history and the final targets. Development input
+hashes and exact dependency versions are in the reservation. The original
+development files live in the local research archive.
+
+Keep provider evidence for weather publication by the cutoff. The runner
+checks the IFS URL, run timestamp, and declared availability in the
+normalized CSV. Independently verify the publication evidence before
+making an operational claim. Demand release times are assumed when replaying
+annual reports, which can contain revisions.
+
 ### Fresh IESO trial
 
 Capture starts with November 20, 2026 origins. Each run saves the IESO

@@ -1,0 +1,42 @@
+{
+  "threshold_c": 28,
+  "sites": [
+    "toronto_c",
+    "ottawa_c",
+    "london_c",
+    "thunder_bay_c"
+  ],
+  "warmup_start_est": "2027-05-15",
+  "holdout_start_est": "2027-06-15",
+  "holdout_end_exclusive_est": "2027-09-16",
+  "minimum_hot_windows": 19,
+  "source_hashes": {
+    "hot_weather_experiment.py": "264581d81523da4f84d21e12e73f03559e993447bb18f77f57c5ffc993af06c6",
+    "bias_experiment.py": "12533ce3f668207f9f4481665ad5c14a44350e50cb685152e44f5432407929f7",
+    "boosted_demand.py": "2da4e0e7b547a99a85494708c6568d7c07547529033dd0471a3b03ccc6a67bd1",
+    "demand_experiment.py": "68f5765141fad53848f957d95462a605c8dfaba7c2e32e7b2dff2bef151fb41f",
+    "ieso.py": "25d14cb06100a8edcb5bc05075db2795bb7827712caafeef577cb96cefa9bc90",
+    "recent_benchmark.py": "97b52e32257e70112b9702c8d08196bb28256bf17f4b67e784f9ee435cac852d",
+    "baselines.py": "68447f7c1cf22cd42ea08887cb82c43513694a6a1a1bc5fbf03b2669ac7019a9"
+  },
+  "development_inputs": {
+    "PUB_Demand_2024.csv": "aae5bcedb4c666caf5b98d0ef6603b1b9e355f8407e241d796f6763afce7dee1",
+    "PUB_Demand_2026.csv": "2a93068fe9ce3e12a76e35f0a1f7187a5eab940f8030eeb333c4b426d5dfb216",
+    "weather.csv": "d79adffa2f6e05d74c53e716ba29f4f68b22ce9a599ea25e89790e4ee2b29418",
+    "default.json": "79928d13637a052453c4a2363c93cd3bd421272617e754274157072abf8b0bcd",
+    "bias-development-2026-11-23.json": "3dc125df1fbcdd1883a345d5476a0ed574d1f231a6e43ec6649fe10492f4d83b"
+  },
+  "dependencies": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "lightgbm": "4.7.0",
+    "python-dateutil": "2.9.0.post0"
+  },
+  "criterion": "positive lower paired 95% bound on hourly MAE reduction over the full block and fewer >1000 MW hours on forecast-hot windows; report peak metrics",
+  "reserved_at_utc": "2026-12-13T04:49:13.968918+00:00",
+  "validation_amendment": {
+    "at_utc": "2026-12-13T04:57:03.854448+00:00",
+    "prior_reservation_sha256": "5b7a336e1290cc4b9a8eb10bd91be7d77a5440f17e23d76eec34f8b0ff296ada",
+    "reason": "Verify IFS source identity and reject aliased output and reservation paths"
+  }
+}
