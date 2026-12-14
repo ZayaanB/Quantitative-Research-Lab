@@ -58,6 +58,11 @@ and forecasts are in `Notes-dont-commit/energy/hot-weather-development-2026-12-1
 Earlier exploratory artifacts and the initial local summer reservation
 are in `Notes-dont-commit/energy/archive/`.
 
+The separate peak-hour model used the original 426 training origins and the
+same 19 forecast-hot development origins. The saved replay contains the
+fitted classifier, input and source hashes, peak hours, and timing metrics.
+See `Notes-dont-commit/energy/archive/separate-peak-hour-development-2026-12-13/`.
+
 Fresh capture artifacts live under
 `Notes-dont-commit/energy/ieso-fresh-2026-11-20/`. Each matched row points
 to the archived demand vintage used for its labels. The fresh comparison

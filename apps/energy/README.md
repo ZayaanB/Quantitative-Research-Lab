@@ -168,6 +168,36 @@ normalized CSV. Independently verify the publication evidence before
 making an operational claim. Demand release times are assumed when replaying
 annual reports, which can contain revisions.
 
+### Separate peak-hour forecast
+
+The peak-hour model estimates timing separately from the hourly MW forecast.
+It uses the original four-city weather and demand-history features, fits a
+binary peak classifier on 426 original training windows, and chooses the
+median hour of the within-window peak scores.
+
+On the same 19 forecast-hot development windows, peak timing MAE was
+1.16 hours for the four-city maximum, 0.84 for the Toronto maximum, and
+0.58 for the separate model. The separate model was within one hour on 18
+windows, with one miss beyond two hours. The four-city hourly forecasts
+are used as published by the demand experiment.
+
+A separate reservation uses the same June 15–September 15, 2027 dates,
+weather evidence and demand history described in the four-city holdout.
+It requires at least 19 forecast-hot windows and does not retrain on them.
+The timing decision requires positive lower paired 95% bounds against
+both forecast maxima and no increase in misses beyond two hours compared
+with four cities. The timing comparison has its own result.
+
+```bash
+energy=Notes-dont-commit/energy
+.venv/bin/python apps/energy/separate_peak_hour.py \
+  --energy "$energy" --output /tmp/ontario-peak-hour-development.json
+```
+
+For the fresh test, add `--reservation apps/energy/peak-hour-holdout-2027.json`
+and pass the same `--fresh-weather` and `--fresh-demand` inputs as for the
+four-city holdout after the complete block matures.
+
 ### Fresh IESO trial
 
 Capture starts with November 20, 2026 origins. Each run saves the IESO

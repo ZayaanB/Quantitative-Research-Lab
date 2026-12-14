@@ -17,10 +17,25 @@ from hot_weather_experiment import validate_holdout_weather
 from ieso import HOUR, assumed_available_at, digest, iso, write_json
 from midday_experiment import MIDDAY, adjust_midday
 from recent_benchmark import blocks, operator_values, paired_interval
+from separate_peak_hour import median_hour, timing_intervals
 from weather_input_trial import MODELS, START, score as score_weather
 
 
 class RecentBenchmarkTests(unittest.TestCase):
+    def test_peak_hour_holdout_uses_median_hour_and_paired_hot_windows(self):
+        weights = np.zeros((1, 24))
+        weights[0, [4, 7, 17]] = [1, 2, 3]
+        self.assertEqual(median_hour(weights).tolist(), [7])
+
+        hot = np.tile([True, False, False, False], 20)
+        actual = np.full(20, 9)
+        predictions = {"four_city_argmax": actual + 3, "toronto_argmax": actual - 2,
+                       "separate_peak_model": actual + 1}
+        self.assertEqual(timing_intervals(hot, actual, predictions),
+                         {"four_city_argmax": [2, 2], "toronto_argmax": [1, 1]})
+        hot[:8] = False
+        self.assertIsNone(timing_intervals(hot, actual[2:], {k: v[2:] for k, v in predictions.items()}))
+
     def test_hot_weather_holdout_requires_the_declared_ifs_run(self):
         origin = origin_at(date(2027, 6, 15))
         cycle = origin.replace(hour=0)
