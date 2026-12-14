@@ -1,0 +1,30 @@
+{
+  "separate_model_sha256": "fb59821c5215284aaeb19fc460851264e414f12be9fdbde8e0743f54601cf784",
+  "demand_reservation_sha256": "5cb8733d9741432a41f73dc2a53a260f00d75c04662ff7efe7ff21ca37f9ae49",
+  "warmup_start_est": "2027-05-15",
+  "holdout_start_est": "2027-06-15",
+  "holdout_end_exclusive_est": "2027-09-16",
+  "threshold_c": 28,
+  "minimum_hot_windows": 19,
+  "dependencies": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "lightgbm": "4.7.0",
+    "python-dateutil": "2.9.0.post0"
+  },
+  "development_inputs": {
+    "PUB_Demand_2024.csv": "aae5bcedb4c666caf5b98d0ef6603b1b9e355f8407e241d796f6763afce7dee1",
+    "PUB_Demand_2026.csv": "2a93068fe9ce3e12a76e35f0a1f7187a5eab940f8030eeb333c4b426d5dfb216",
+    "weather.csv": "d79adffa2f6e05d74c53e716ba29f4f68b22ce9a599ea25e89790e4ee2b29418",
+    "default.json": "79928d13637a052453c4a2363c93cd3bd421272617e754274157072abf8b0bcd",
+    "bias-development-2026-11-23.json": "3dc125df1fbcdd1883a345d5476a0ed574d1f231a6e43ec6649fe10492f4d83b"
+  },
+  "timing_rule": "median hour of the within-window normalized binary LightGBM peak scores",
+  "criterion": "positive lower paired 95% bounds on hot-window timing MAE reduction against both hourly-forecast maxima and no more >2-hour misses than four-city",
+  "resampling": {
+    "calendar_block_days": 7,
+    "samples": 2000,
+    "seed": 42
+  },
+  "reserved_at_utc": "2026-12-13T06:13:24.607323+00:00"
+}
