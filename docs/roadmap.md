@@ -39,6 +39,7 @@ fall MAE. Use rolling Toronto as the weather challenger.
    [Fresh weather-input trial](../apps/energy/README.md#fresh-weather-input-trial)
 3. Evaluate the 28 °C weather switch and the all-days four-city blend on the
    reserved 2027 summer windows. Both lowered development-period hourly MAE.
+   Commission the shared input collector on an always-on host.
    [Four-city weather on hot windows](../apps/energy/README.md#four-city-weather-on-hot-windows)
 4. Validate the separate peak-hour model on fresh hot days under its frozen
    timing criterion. Compare adaptive ranges separately using coverage,

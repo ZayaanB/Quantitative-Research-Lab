@@ -1,0 +1,11 @@
+[Unit]
+Description=Capture summer study inputs at 07:40 fixed EST
+
+[Timer]
+OnCalendar=2027-05-15..31 12:40:00 UTC
+OnCalendar=2027-06..08-* 12:40:00 UTC
+OnCalendar=2027-09-01..17 12:40:00 UTC
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

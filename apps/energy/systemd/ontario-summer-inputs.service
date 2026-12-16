@@ -1,0 +1,14 @@
+[Unit]
+Description=Archive four-city Ontario weather and demand before 08:00 fixed EST
+StartLimitIntervalSec=30min
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=%h/.config/ontario-summer-inputs.env
+ExecStart=/usr/bin/python3 ${ONTARIO_REPO}/apps/energy/summer_inputs.py --archive ${ONTARIO_ARCHIVE} capture
+Restart=on-failure
+RestartSec=4min
+RestartPreventExitStatus=75
+TimeoutStartSec=3min

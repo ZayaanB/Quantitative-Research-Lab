@@ -254,6 +254,48 @@ archive=Notes-dont-commit/energy/weather-input-fresh-2026-12-11
 
 ### Archived forecast inputs
 
+#### Collect inputs for both summer holdouts
+
+Run `summer_inputs.py` on an always-on host with a synchronized clock,
+Python 3.10+, and durable local storage. It saves the four-city 00 UTC IFS
+response, the last published Ontario demand CSV, and their download times
+and checksums. A capture that crosses 08:00 fixed EST is rejected.
+
+Use the [systemd service](systemd/ontario-summer-inputs.service) and
+[timer](systemd/ontario-summer-inputs.timer) under a persistent user manager.
+Set `ONTARIO_REPO` and `ONTARIO_ARCHIVE` to absolute paths in
+`~/.config/ontario-summer-inputs.env`. Install the two units under
+`~/.config/systemd/user/`, then reload and enable the timer.
+It runs at 12:40 UTC from May 15 through September 17, 2027. Check the
+journal after installation and verify a pre-cutoff receipt before relying
+on the schedule.
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now ontario-summer-inputs.timer
+systemctl --user list-timers ontario-summer-inputs.timer
+journalctl --user -u ontario-summer-inputs.service
+```
+
+Run the capture command before the cutoff for a commissioning check or to
+recover a missed timer on that date. After the September 17 capture, export
+the inputs for both frozen comparisons.
+
+```bash
+archive=/absolute/path/to/summer-input-archive
+python3 apps/energy/summer_inputs.py --archive "$archive" capture
+python3 apps/energy/summer_inputs.py --archive "$archive" export \
+  --start 2027-05-15 --end 2027-09-16 --output /tmp/ontario-summer-inputs
+```
+
+The export checks the on-time receipts, fails on missing dates or hours and
+uses the first eligible archived value per demand hour. Use its
+`weather.csv` and `demand.csv` for both holdouts. Keep the raw archive and
+`inputs.json` as evidence. The Toronto IFS-versus-GFS and IESO collectors
+have their own schedules and archives.
+
+#### Input formats
+
 The weather CSV uses the header below. Include 24 UTC target-hour starts
 from a single forecast issuance per origin. Additional Celsius location
 columns end in `_c` and follow `toronto_c`. Preserve the raw forecast and
