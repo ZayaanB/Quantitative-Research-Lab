@@ -26,7 +26,9 @@ On 128 inspected 2026 windows, the 28-day Toronto correction had 496 MW
 hourly MAE, ahead of the monthly refit (517 MW) and fixed blend (563 MW).
 IESO led on the 44 matched fall windows and remains the operating reference.
 A midday temperature adjustment showed an uncertain overall gain and worsened
-fall MAE. Use rolling Toronto as the weather challenger.
+fall MAE. Four-city temperature reached 460 MW and adding forecast dew point
+reduced it to 428 MW. Reserve a separate fresh comparison before adopting
+dew point. [Four-city forecast dew point](../apps/energy/README.md#four-city-forecast-dew-point)
 [Ontario benchmark](../apps/energy/README.md#current-benchmark)
 
 1. Accumulate 08:00 fixed EST IESO snapshots and demand vintages.
