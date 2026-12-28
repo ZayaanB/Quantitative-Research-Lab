@@ -65,28 +65,18 @@ captured and rethrown after every thread is joined.
 
 ## Forecasting boundary
 
-The [documentation guides](README.md) group pricing, Greeks, stock scenarios,
-prediction experiments and energy forecasting without duplicating
-shared code. CLI Greeks call the existing risk engine; they do not forecast
-stock prices. The energy module has its own importer, seasonal baselines,
-LightGBM, quantile ranges and frozen-evaluation runner in `apps/energy/`.
-
-Forecasting reads chronological adjusted closes and estimates physical-measure
-log-return drift and volatility. It returns a price distribution, not an option
-value. This module does not feed the risk-neutral pricing engines.
+The stock forecast estimates physical-measure drift and volatility from
+chronological prices. Its price distribution stays separate from risk-neutral
+option pricing. [Ontario demand](../apps/energy/README.md) has its own importer,
+models and evaluation pipeline.
 
 The CSV boundary validates dates and prices. Optional metadata records declared
 provenance and adjustment semantics; calendar-gap diagnostics are heuristic,
 not exchange-calendar validation. Forecast lookbacks select N+1 trailing prices
 for N returns, matching the walk-forward training-window convention.
 
-Forecast volatility can use the full-window sample estimate or normalized EWMA
-weights. Both retain the same historical mean-return estimate. This choice is
-confined to forecasting and does not alter option-pricing market data.
-
-Forecast drift can retain the historical GBM estimate, set expected price
-growth to zero, or shrink it toward zero by a configured fraction. Historical
-drift remains the default.
+See [historical stock GBM](models.md#historical-stock-gbm) for drift and
+volatility choices.
 
 The walk-forward evaluator repeatedly fits the model through a forecast origin
 and scores only later prices. It compares the expected-price forecast with
