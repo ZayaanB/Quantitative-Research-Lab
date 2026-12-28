@@ -33,6 +33,7 @@ python3 -m venv .venv
 | `demand_experiment.py` | Matched calendar, weather and additive development comparisons |
 | `recent_benchmark.py` | 2026 archived-weather and IESO operator benchmark |
 | `bias_experiment.py` | Matched Toronto bias experiment and frozen fresh IESO trial |
+| `dew_point_experiment.py` | Four-city forecast dew point development comparison |
 | `capture_ieso.py` | Archive IESO vintages and grow the fresh matched dataset |
 
 Run a script with `--help` for its arguments. The original LightGBM and quantile
@@ -167,6 +168,38 @@ checks the IFS URL, run timestamp, and declared availability in the
 normalized CSV. Independently verify the publication evidence before
 making an operational claim. Demand release times are assumed when replaying
 annual reports, which can contain revisions.
+
+### Four-city forecast dew point
+
+Add hourly forecast dew point for Toronto Pearson, Ottawa, London and Thunder
+Bay to the existing temperature inputs. Both models use the same 426 training
+windows, 50/50 LightGBM and additive blend, and separate 28-error rolling
+corrections. The 128 development windows include 19 with a Toronto forecast
+maximum of at least 28 °C. The hot-day selection uses the original temperatures.
+
+| Model | Hourly MAE (MW) | WAPE | Bias (MW) | Peak MAE (MW) | Timing MAE (h) | Hours above 1,000 MW error | Hot MAE (MW) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Four-city temperature | 459.85 | 2.79% | +0.48 | 481.26 | 0.98 | 304 | 692.49 |
+| Temperature and dew point | 428.42 | 2.60% | +33.23 | 460.47 | 0.86 | 257 | 599.22 |
+
+Hourly MAE fell by 6.83% (paired 95% reduction interval 8–56 MW) and
+improved in both halves. Hot-day misses fell from 98 to 84. The peak-size
+interval spans zero. The downloaded temperatures differed from the saved
+values, so a second comparison used the refreshed temperatures for both
+models. Hourly MAE fell from 456.28 to 425.53 MW in that comparison.
+These inspected dates support a separate fresh test. IESO remains the
+operating reference.
+
+```bash
+energy=Notes-dont-commit/energy
+.venv/bin/python apps/energy/dew_point_experiment.py \
+  --energy "$energy" --runs "$energy/archive/dew-point-development-2026-12-28/runs" \
+  --output /tmp/ontario-dew-point.json
+```
+
+Use `--download` to fetch missing runs from Open-Meteo. The comparison checks
+the original run, site, units and target hours. Publication by 08:00 fixed EST
+is assumed retrospectively. Use the saved runs to reproduce the exact scores.
 
 ### Separate peak-hour forecast
 

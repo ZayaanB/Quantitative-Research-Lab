@@ -58,6 +58,15 @@ and forecasts are in `Notes-dont-commit/energy/hot-weather-development-2026-12-1
 Earlier exploratory artifacts and the initial local summer reservation
 are in `Notes-dont-commit/energy/archive/`.
 
+The [dew-point comparison](../apps/energy/README.md#four-city-forecast-dew-point)
+uses 598 archived four-city runs across training, replay and scoring. The
+second download changed 35,847 of 57,408 temperature values by an average
+absolute 0.138 °C across all values. Both comparisons use identical targets
+and original hot-window membership. The four fits and replay took about
+8 seconds on the same CPU and dependency versions. The raw runs, input hashes, model hashes,
+paired intervals and predictions are in
+`Notes-dont-commit/energy/archive/dew-point-development-2026-12-28/`.
+
 The separate peak-hour model used the original 426 training origins and the
 same 19 forecast-hot development origins. The saved replay contains the
 fitted classifier, input and source hashes, peak hours, and timing metrics.
