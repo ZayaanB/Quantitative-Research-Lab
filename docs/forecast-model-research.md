@@ -9,21 +9,21 @@ The approved 2024 final comparison reduced MAE by 20.3% versus the daily baselin
 but bias remained −224 MW and peak improvement was small. That period is consumed;
 the proposals below must not be tuned on it and presented as another clean final test.
 
-Prioritize inputs and controlled updates before model complexity:
+The [Ontario benchmark](../apps/energy/README.md#current-benchmark) tests these
+ideas on inspected 2026 windows.
 
 1. **Weather and holidays.** [Ben Taieb & Hyndman](https://robjhyndman.com/publications/kaggleloadforecasting/)
    use temperature, calendar/holiday effects and past demand in hourly additive
-   boosted models. For us, first test Ontario holiday/adjacent-day features;
-   weather requires archived forecasts and documented publication latency.
+   boosted models. The Ontario experiment uses holiday and adjacent-day
+   features with archived weather forecasts.
 2. **Trend/residual targets and past-only refits.** The
    [Rubattu–Maroni–Corani paper](https://arxiv.org/html/2305.05575v1)
    reports improvements from detrending, feature engineering and temporal
-   reconciliation. Test changes separately, not its full heavy 30,000-round
-   competition recipe. Our frozen fit stops in 2021; a scheduled rolling fit is
-   a reasonable hypothesis, not an established improvement.
-3. **An additive/spline challenger and simple blend.** This supplies a different
-   inductive bias from LightGBM. [Forecast-combination evidence](https://otexts.com/fpp3/practical.html#forecast-combinations)
-   supports testing a simple average before fitting complex blend weights.
+   reconciliation. The monthly refit scored 517 MW hourly MAE against 496 MW
+   for the fixed Toronto blend with a rolling error correction.
+3. **Forecast combinations.** [Forecast-combination evidence](https://otexts.com/fpp3/practical.html#forecast-combinations)
+   supports the equal-weight average of LightGBM and the additive model used
+   in the [dew-point comparison](../apps/energy/README.md#four-city-forecast-dew-point).
 4. **Adaptive uncertainty, not more point-accuracy claims.**
    [Gibbs & Candès](https://proceedings.neurips.cc/paper_files/paper/2021/hash/0d441de75945e5acbc865406fc9a2559-Abstract.html)
    motivate online calibration under shift. Updates must wait for demand labels
@@ -36,10 +36,6 @@ populate our old 2018–2021 training contract. Initialization time alone does n
 prove release by our origin: verify publication latency, units, locations and
 terms before use. A new weather-enabled experiment needs its own chronological
 split and genuinely available forecasts, not ERA5/future realized temperatures.
-
-These are CPU-first candidates; no evidence here establishes a best algorithm
-for Ontario or Apple, or justifies buying hardware. Existing stock results do not
-show a reliable price-prediction edge, and energy results do not change that.
 
 ## Papers checked
 

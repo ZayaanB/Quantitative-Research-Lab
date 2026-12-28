@@ -3,14 +3,22 @@ Notes-dont-commit/
 /build/
 /build-*/
 /cmake-build-*/
+/Testing/
+CMakeCache.txt
+CMakeFiles/
 CMakeUserPresets.json
+CTestTestfile.cmake
+build.ninja
+cmake_install.cmake
 compile_commands.json
 
 *.a
+*.dll
 *.dylib
-*.o
-*.so
 *.exe
+*.o
+*.obj
+*.so
 
 __pycache__/
 *.py[cod]
@@ -22,5 +30,7 @@ __pycache__/
 .idea/
 .vscode/
 *.swp
+*.log
+*.tmp
 
 /results/**/*.png

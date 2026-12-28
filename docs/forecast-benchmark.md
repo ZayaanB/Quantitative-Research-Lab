@@ -65,13 +65,10 @@ This is model selection, not an independent accuracy test. No bootstrap
 significance is claimed after searching candidates. Freeze the chosen procedure
 before evaluating untouched data. The original benchmark command still tests
 historical/sample with its manifest lookback; it does not load this selection.
-Research and suggested next experiments are in [model research](forecast-model-research.md).
-The separate [ridge return model](models.md#ridge-and-ensemble) is a validation-only experiment.
-The ensemble runner adds a [fixed 50/50 ensemble](models.md#ridge-and-ensemble) with paired comparisons.
-The residual runner adds [out-of-sample residual ranges](models.md#empirical-residual-ranges) and coverage checks.
-The final runner provides the [frozen final-holdout workflow](final-forecast.md).
-Optional [ARIMA/ETS experiments](models.md#arima-and-exponential-smoothing) remain validation-only challengers.
-The [LightGBM return experiment](models.md#lightgbm-return-regression) adds a fixed nonlinear challenger.
+
+The [price model guide](models.md#running-price-experiments) covers validation
+commands for ridge, ensembles, residual ranges, ARIMA/ETS and LightGBM.
+See the [frozen final workflow](final-forecast.md) for the separate final runner.
 
 To compare saved point-model reports on exactly the same dates as GBM, use the
 [matched comparison](matched-forecast.md). It validates inputs and reports gaps

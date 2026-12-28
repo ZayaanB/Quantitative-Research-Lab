@@ -49,7 +49,3 @@ dew point. [Four-city forecast dew point](../apps/energy/README.md#four-city-for
    [Separate peak-hour forecast](../apps/energy/README.md#separate-peak-hour-forecast)
 
 Rationale: [energy research priorities](forecast-model-research.md#energy-research-priorities).
-
-After a benchmark or large test, replace the relevant result table and environment
-details; revise this status when conclusions or blockers change. Keep raw artifacts
-separate and avoid appending dated progress entries.

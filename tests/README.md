@@ -17,10 +17,8 @@ Run from the repository root in a disposable build:
 Disable bytecode caches for native Python checks too. Remove task-created scratch
 files and raw logs; keep reproducible research artifacts separate.
 
-Run the offline repository check with `python3 tests/check_repository.py`.
-CI checks local Markdown files/headings and rejects tracked generated or ignored
-files. External URLs are skipped; raw benchmark CSVs remain allowed. New untracked
-Markdown is checked locally, while pending deletions are excluded.
+Run `python3 tests/check_repository.py` to check local Markdown links and headings
+and flag generated or ignored files in the index.
 
 Catch2 covers the C++ engine, numerical boundaries and CLI parsing. CTest also
 runs Python evaluation checks and end-to-end CLI workflows when Python is
@@ -37,21 +35,17 @@ in the virtual environment:
 .venv/bin/python tests/test_boosted_forecasts.py
 ```
 
-Quantitative tests compare with analytical values or meaningful baselines.
-Future-data mutation tests check for leakage. A passing suite supports the
-implementation; it does not establish predictive accuracy or absence of all bugs.
+Quantitative tests compare against analytical values or baselines. Leakage
+tests change future data and check that earlier forecasts stay the same.
 
-Energy importer/baseline tests need only the standard library and OS zone data:
-`python3 tests/test_energy_baselines.py`. They cover DST, hour endings, missing
-data, availability, recursive seasonal sources, provenance and offline downloads.
-For the CPU energy model, install `apps/energy/requirements.txt` in `.venv` and
-run `.venv/bin/python tests/test_energy_lightgbm.py` to exercise native fits too.
-For demand ranges, also run `.venv/bin/python tests/test_energy_uncertainty.py`;
-it checks rank/metrics, boundary purges, unchanged point fits and future-label mutation.
-For the final workflow, run `.venv/bin/python tests/test_energy_final.py`.
-Synthetic fixtures test frozen inference, hash/missing-row guards, paired intervals
-and a retained used marker after failure; they do not score the real final period.
+Run `python3 tests/test_energy_baselines.py` with just the standard library
+and OS time-zone data to check the importer and seasonal baselines.
 
-Linux CI runs native classical/boosted stock and energy tests after installing
-their optional requirements. Core CTest runs on Linux/macOS. For direction,
-calibration and CNN native tests, follow their [guides](../docs/README.md).
+For all seven energy suites, including summer input checks:
+
+```bash
+.venv/bin/python -m pip install -r apps/energy/requirements.txt
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests -p 'test_energy*.py'
+```
+
+For direction, calibration and CNN tests, see the [model guides](../docs/README.md).

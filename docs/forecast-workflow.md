@@ -85,6 +85,4 @@ Freeze settings before a final evaluation.
 - Stale forecast: inspect the CSV's final date; no live quote is fetched.
 - Build/dependency problems: check the [installation instructions](../README.md#build-and-run).
 
-Keep reproducible predictions as CSV/JSON rather than terminal dumps. After a
-large run, replace the relevant result summary and environment details instead
-of appending another progress note.
+Save predictions as CSV or JSON alongside the experiment metadata.
