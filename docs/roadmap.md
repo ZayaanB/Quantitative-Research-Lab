@@ -27,8 +27,7 @@ hourly MAE, ahead of the monthly refit (517 MW) and fixed blend (563 MW).
 IESO led on the 44 matched fall windows and remains the operating reference.
 A midday temperature adjustment showed an uncertain overall gain and worsened
 fall MAE. Four-city temperature reached 460 MW and adding forecast dew point
-reduced it to 428 MW. Reserve a separate fresh comparison before adopting
-dew point. [Four-city forecast dew point](../apps/energy/README.md#four-city-forecast-dew-point)
+reduced it to 428 MW. [Four-city forecast dew point](../apps/energy/README.md#four-city-forecast-dew-point)
 [Ontario benchmark](../apps/energy/README.md#current-benchmark)
 
 1. Accumulate 08:00 fixed EST IESO snapshots and demand vintages.
@@ -47,5 +46,7 @@ dew point. [Four-city forecast dew point](../apps/energy/README.md#four-city-for
    timing criterion. Compare adaptive ranges separately using coverage,
    width and interval score.
    [Separate peak-hour forecast](../apps/energy/README.md#separate-peak-hour-forecast)
+5. Capture paired temperature and dew point forecasts for the separate
+   [2028 dew-point holdout](../apps/energy/README.md#2028-dew-point-holdout).
 
 Rationale: [energy research priorities](forecast-model-research.md#energy-research-priorities).

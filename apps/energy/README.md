@@ -201,6 +201,32 @@ Use `--download` to fetch missing runs from Open-Meteo. The comparison checks
 the original run, site, units and target hours. Publication by 08:00 fixed EST
 is assumed retrospectively. Use the saved runs to reproduce the exact scores.
 
+#### 2028 dew-point holdout
+
+The [reservation](dew-point-holdout-2028.json) freezes the original 426
+training windows, both model fits and the evaluation rules. Warm up the
+rolling corrections from May 15 through June 14, 2028. Score all 93 daily
+windows from June 15 through September 15. A hot window has a Toronto forecast
+maximum of at least 28 °C. Fewer than 19 hot windows gives an inconclusive result.
+
+Require at least 3% lower hourly MAE, a positive lower paired 95% bound on
+the reduction, improvement in both chronological halves and no increase in
+hourly misses above 1,000 MW overall or on hot windows. Review bias, peak
+size and timing before adoption. IESO remains the operating reference.
+
+Use a separate archive. Run capture daily at 12:40 UTC from May 15 through
+September 17, 2028, on a host with a synchronized clock. Both weather fields
+come from the same 00 UTC IFS response. The last two captures supply demand
+only. Missing or late receipts invalidate the comparison. After September 17
+at 08:00 fixed EST, run score once to write `result.json`.
+
+```bash
+energy=Notes-dont-commit/energy
+archive="$energy/dew-point-fresh-2028"
+.venv/bin/python apps/energy/dew_point_holdout.py capture --energy "$energy" --archive "$archive"
+.venv/bin/python apps/energy/dew_point_holdout.py score --energy "$energy" --archive "$archive"
+```
+
 ### Separate peak-hour forecast
 
 The peak-hour model estimates timing separately from the hourly MW forecast.
