@@ -41,7 +41,7 @@ tests change future data and check that earlier forecasts stay the same.
 Run `python3 tests/test_energy_baselines.py` with just the standard library
 and OS time-zone data to check the importer and seasonal baselines.
 
-For all seven energy suites, including summer input checks:
+For all energy suites, including summer input and holdout checks:
 
 ```bash
 .venv/bin/python -m pip install -r apps/energy/requirements.txt

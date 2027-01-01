@@ -1,0 +1,59 @@
+{
+  "warmup_start_est": "2028-05-15",
+  "score_start_est": "2028-06-15",
+  "score_end_exclusive_est": "2028-09-16",
+  "last_demand_capture_est": "2028-09-17",
+  "windows": 93,
+  "training_windows": 426,
+  "sites": [
+    "toronto_c",
+    "ottawa_c",
+    "london_c",
+    "thunder_bay_c"
+  ],
+  "weather": "ECMWF IFS 00 UTC, temperature_2m and dew_point_2m in one response before 08:00 fixed EST",
+  "demand": "First on-time IESO vintage per hour, including 336 hours of initial lag history",
+  "models": {
+    "four_city": "253e88248fa0fda0b341db3edb8a26bb7b68b93bc92c477ee14bb39bcd6b1db2",
+    "dew": "d6b1adaa9b15aa6bf9733e2222dceeb54caeee1da483ac166e4136ad3e8def58"
+  },
+  "fit": "Original temperatures plus archived dew point for challenger, equal LightGBM and spline weights",
+  "correction": "Separate median of last 28 released fixed-model errors per lead hour",
+  "hot_threshold_c": 28,
+  "minimum_hot_windows": 19,
+  "criteria": {
+    "minimum_relative_hourly_mae_reduction": 0.03,
+    "paired_95_percent_lower_reduction_mw": "strictly positive",
+    "bootstrap": "2000 paired circular seven-day blocks, seed 42",
+    "halves": "strictly lower hourly MAE in both chronological halves (47 and 46)",
+    "misses": "No increase in hours with absolute error above 1000 MW overall or on hot windows",
+    "review": "Report WAPE, bias, peak size and timing errors before adoption"
+  },
+  "development_sha256": "dddf6cd8b1d8a6473023e390f1cb1243e2683a91713a1abdb46cfe353a01f75b",
+  "development_inputs": {
+    "PUB_Demand_2024.csv": "aae5bcedb4c666caf5b98d0ef6603b1b9e355f8407e241d796f6763afce7dee1",
+    "PUB_Demand_2026.csv": "2a93068fe9ce3e12a76e35f0a1f7187a5eab940f8030eeb333c4b426d5dfb216",
+    "weather.csv": "d79adffa2f6e05d74c53e716ba29f4f68b22ce9a599ea25e89790e4ee2b29418",
+    "default.json": "79928d13637a052453c4a2363c93cd3bd421272617e754274157072abf8b0bcd",
+    "bias-development-2026-11-23.json": "3dc125df1fbcdd1883a345d5476a0ed574d1f231a6e43ec6649fe10492f4d83b"
+  },
+  "dependencies": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "lightgbm": "4.7.0",
+    "python-dateutil": "2.9.0.post0"
+  },
+  "source_hashes": {
+    "hot_weather_experiment.py": "264581d81523da4f84d21e12e73f03559e993447bb18f77f57c5ffc993af06c6",
+    "bias_experiment.py": "12533ce3f668207f9f4481665ad5c14a44350e50cb685152e44f5432407929f7",
+    "boosted_demand.py": "2da4e0e7b547a99a85494708c6568d7c07547529033dd0471a3b03ccc6a67bd1",
+    "demand_experiment.py": "68f5765141fad53848f957d95462a605c8dfaba7c2e32e7b2dff2bef151fb41f",
+    "ieso.py": "25d14cb06100a8edcb5bc05075db2795bb7827712caafeef577cb96cefa9bc90",
+    "recent_benchmark.py": "97b52e32257e70112b9702c8d08196bb28256bf17f4b67e784f9ee435cac852d",
+    "baselines.py": "68447f7c1cf22cd42ea08887cb82c43513694a6a1a1bc5fbf03b2669ac7019a9",
+    "dew_point_holdout.py": "80771e2278cb33279d95fe86d82da630860e33cfbd7df0656987c3c2ff7e008c",
+    "summer_inputs.py": "f85f1b5d9105382a691358a4bf44bc5fa88af082579faa4ae5c53ff9933a5e63",
+    "dew_point_experiment.py": "0118af4cbcdac3c88605fd6f2d49b4509a24902ad46ae9df245b1173bc156c90"
+  },
+  "reserved_at_utc": "2027-01-01T00:09:07.042376+00:00"
+}
